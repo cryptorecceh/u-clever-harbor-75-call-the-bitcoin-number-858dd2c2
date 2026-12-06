@@ -51,6 +51,22 @@ def main(argv):
     except OSError as exc:
         print("cannot write entry: %s" % exc, file=sys.stderr)
         return 1
+    # Read the file back and confirm what landed is exactly what was meant
+    # to land: a partial write or an encoding surprise must fail loudly
+    # here, not silently reach the grader as a different entry.
+    try:
+        with open(out_path, "r", encoding="utf-8", newline="") as fh:
+            landed = fh.read()
+    except OSError as exc:
+        print("cannot read back entry: %s" % exc, file=sys.stderr)
+        return 1
+    if landed != text:
+        print(
+            "written entry does not match: %d chars landed, %d expected"
+            % (len(landed), len(text)),
+            file=sys.stderr,
+        )
+        return 1
     print("wrote %d chars to %s" % (len(text), out_path))
     return 0
 
